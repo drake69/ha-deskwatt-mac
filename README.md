@@ -1,4 +1,4 @@
-# DesktopEnergySaver
+# ha-deskwatt-mac
 
 Automatically powers a desk workstation on/off from Home Assistant to save energy.
 
