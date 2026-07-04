@@ -9,7 +9,7 @@ into the on/off decision.
 ### 1. LAN presence — MQTT broker reachable through the selected interface
 - **Meaning:** if the broker answers *through the configured eth/wifi interface*,
   the Mac is attached to the home LAN on the expected link.
-- **Where:** `tm_backup_mqtt.sh`:
+- **Where:** `deskwatt.sh`:
   - resolves the interface IPv4 with `ipconfig getifaddr "$iface"` (empty ⇒ link
     down / not active ⇒ skip);
   - binds the reachability probe to that IP: `nc -s "$IFACE_IP" -z -w 3 "$broker" "$port"`,
@@ -25,7 +25,7 @@ into the on/off decision.
 
 ### 2. Backup running — Time Machine phase
 - **Meaning:** whether a Time Machine backup is currently in progress.
-- **Where:** `tm_backup_mqtt.sh` → `tmutil currentphase` published to
+- **Where:** `deskwatt.sh` → `tmutil currentphase` published to
   `sensor.user1_mac_timemachine` (state topic `user1_mac/timemachine/status`).
 - **Values:** `BackupNotRunning` when idle; otherwise a phase name
   (`Copying`, `ThinningPostBackup`, `Starting`, …). `NoStatus` if empty.
@@ -40,7 +40,7 @@ into the on/off decision.
 
 ### 4. Battery charge — MacBook battery percentage
 - **Meaning:** whether the MacBook is fully charged.
-- **Where:** `tm_backup_mqtt.sh` → `pmset -g batt` published to
+- **Where:** `deskwatt.sh` → `pmset -g batt` published to
   `sensor.user1_mac_battery` (state topic `user1_mac/battery/percent`,
   `device_class: battery`, unit `%`).
 - **Values:** integer 0–100 (`unknown` if unreadable).
@@ -94,7 +94,7 @@ tmutil currentphase   (input 2) ------> sensor.user1_mac_timemachine  --+
 pmset -g batt         (input 4) ------> sensor.user1_mac_battery       --+  guards
         |                                                                |
         v                                                                |
-tm_backup_mqtt.sh --[nc gate: input 1]--> MQTT broker --discovery--> device "User1 Mac"
+deskwatt.sh --[nc gate: input 1]--> MQTT broker --discovery--> device "User1 Mac"
                                                                        |
 occupancy binary_sensor (input 3) -----------------------------------> triggers
                                                                        |

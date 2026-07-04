@@ -11,7 +11,7 @@ secrets/
 .code_reader/
 
 # --- Runtime logs ---
-tm_backup.log
+deskwatt.log
 *.log
 *.log.tmp
 

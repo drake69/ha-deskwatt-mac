@@ -12,9 +12,9 @@ you leave — without cutting power during a backup or before the MacBook is cha
 
 | File | Purpose |
 |------|---------|
-| `tm_backup_mqtt.sh` | Publishes state (cron) or the discovery config (`--config`) |
+| `deskwatt.sh` | Publishes state (cron) or the discovery config (`--config`) |
 | `.secrets.template` | Template for all dynamic values → copy to `~/.scripts/.secrets` |
-| `home_assistant_automations.yaml` | Single on/off automation (readable entity_ids) |
+| `deskwatt.automation.yaml` | Single on/off automation (readable entity_ids) |
 | `docs/CONTROL_LOGIC.md` | The 4-input on/off decision logic (LAN, backup, presence, battery) |
 
 ## Prerequisites
@@ -36,8 +36,8 @@ you leave — without cutting power during a backup or before the MacBook is cha
 
 ```bash
 mkdir -p ~/.scripts
-cp tm_backup_mqtt.sh ~/.scripts/
-chmod +x ~/.scripts/tm_backup_mqtt.sh
+cp deskwatt.sh ~/.scripts/
+chmod +x ~/.scripts/deskwatt.sh
 ```
 
 ### 2. Set the broker credentials
@@ -87,7 +87,7 @@ Then edit `~/.scripts/.secrets`. The values are grouped:
 Run once to publish the retained discovery config for both sensors:
 
 ```bash
-~/.scripts/tm_backup_mqtt.sh --config
+~/.scripts/deskwatt.sh --config
 ```
 
 The device `User1 Mac` then exposes two entities:
@@ -101,8 +101,8 @@ The device `User1 Mac` then exposes two entities:
 ### 5. Publish the first state and verify
 
 ```bash
-~/.scripts/tm_backup_mqtt.sh          # publish current state once
-tail -n 20 ~/.scripts/tm_backup.log   # check the run
+~/.scripts/deskwatt.sh          # publish current state once
+tail -n 20 ~/.scripts/deskwatt.log   # check the run
 ```
 
 In Home Assistant the two sensors should now show a value (a Time Machine phase
@@ -113,15 +113,15 @@ and a battery percentage).
 `crontab -e`, every 5 minutes:
 
 ```cron
-*/5 * * * * /bin/bash $HOME/.scripts/tm_backup_mqtt.sh >> $HOME/.scripts/tm_backup.log 2>&1
+*/5 * * * * /bin/bash $HOME/.scripts/deskwatt.sh >> $HOME/.scripts/deskwatt.log 2>&1
 ```
 
-> The script already redirects its own output to `tm_backup.log`, so the
+> The script already redirects its own output to `deskwatt.log`, so the
 > `>> ... 2>&1` in the crontab line is redundant (harmless — keep it or drop it).
 
 ### 7. Import the automation
 
-Add the content of `home_assistant_automations.yaml` (Settings → Automations →
+Add the content of `deskwatt.automation.yaml` (Settings → Automations →
 Edit in YAML, or `automations.yaml`), replacing the `REPLACE_*` placeholders with
 the `ha_*` values from `~/.scripts/.secrets`. It is a single automation with two
 triggers (occupied / empty) and a `choose` block that turns the desk on or off,
@@ -131,7 +131,7 @@ full decision logic.
 ## Usage
 
 ```bash
-tm_backup_mqtt.sh            # publish current TM + battery state (cron)
-tm_backup_mqtt.sh --config   # (re)create the device via MQTT discovery
-tm_backup_mqtt.sh --remove   # delete the device (empty retained payload)
+deskwatt.sh            # publish current TM + battery state (cron)
+deskwatt.sh --config   # (re)create the device via MQTT discovery
+deskwatt.sh --remove   # delete the device (empty retained payload)
 ```

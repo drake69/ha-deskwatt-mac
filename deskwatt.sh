@@ -1,5 +1,5 @@
 #!/bin/bash
-# tm_backup_mqtt.sh
+# deskwatt.sh
 # ---------------------------------------------------------------------------
 # Publish the Time Machine status to MQTT for Home Assistant.
 #
@@ -17,7 +17,7 @@
 set -u
 
 SCRIPTS_DIR="$HOME/.scripts"
-LOG="$SCRIPTS_DIR/tm_backup.log"
+LOG="$SCRIPTS_DIR/deskwatt.log"
 CREDENTIALS="$HOME/.mqtt_credentials"
 SECRETS="$SCRIPTS_DIR/.secrets"
 MOSQUITTO_PUB="/opt/homebrew/bin/mosquitto_pub"
