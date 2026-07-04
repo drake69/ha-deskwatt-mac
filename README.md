@@ -1,8 +1,12 @@
-# Time Machine → MQTT → Home Assistant
+# DesktopEnergySaver
 
-Publishes the macOS Time Machine backup status **and** the MacBook battery level
-to Home Assistant over MQTT, exposing them as two `sensor`s (one device) via MQTT
-discovery. Those sensors, plus studio occupancy, drive the desk workstation on/off.
+Automatically powers a desk workstation on/off from Home Assistant to save energy.
+
+The macOS side publishes the Time Machine backup status **and** the MacBook
+battery level to Home Assistant over MQTT, exposing them as two `sensor`s (one
+device) via MQTT discovery. Those sensors, plus studio occupancy, drive a single
+automation that turns the desk workstation on when you are working and off when
+you leave — without cutting power during a backup or before the MacBook is charged.
 
 ## Files
 
