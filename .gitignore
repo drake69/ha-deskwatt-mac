@@ -1,0 +1,19 @@
+# --- Forbidden / secrets — never commit ---
+.secrets
+.mqtt_credentials
+.env
+.env.*
+secrets/
+
+# --- Agent / tooling working state — never commit ---
+.coding_agent/
+.sestante/
+.code_reader/
+
+# --- Runtime logs ---
+tm_backup.log
+*.log
+*.log.tmp
+
+# --- macOS ---
+.DS_Store

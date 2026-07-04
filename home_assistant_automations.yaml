@@ -1,0 +1,67 @@
+# Home Assistant automation that drives the desk workstation on/off.
+# ---------------------------------------------------------------------------
+# Single automation, two triggers selected via a `choose` block.
+# It uses readable entity_ids. Replace the placeholders with the values set in
+# ~/.scripts/.secrets:
+#   binary_sensor.REPLACE_OCCUPANCY  ->  $ha_occupancy
+#   switch.REPLACE_SWITCH_1          ->  $ha_switch_1
+#   switch.REPLACE_SWITCH_2          ->  $ha_switch_2
+# The Time Machine sensor is sensor.user1_mac_timemachine (from object_id in discovery).
+# ---------------------------------------------------------------------------
+
+alias: Desktop User1 – Power
+description: Turn the desk workstation on when the studio is occupied during working hours, off when it is empty (guarded by backup and battery).
+triggers:
+  # Input 3 — studio occupied -> candidate to turn ON
+  - trigger: state
+    entity_id: binary_sensor.REPLACE_OCCUPANCY
+    to: "on"
+    for:
+      hours: 0
+      minutes: 2
+      seconds: 0
+    id: occupied
+  # Input 3 — studio empty -> candidate to turn OFF
+  - trigger: state
+    entity_id: binary_sensor.REPLACE_OCCUPANCY
+    to: "off"
+    for:
+      hours: 0
+      minutes: 5
+      seconds: 0
+    id: empty
+conditions: []
+actions:
+  - choose:
+      # --- Turn ON ---
+      - conditions:
+          - condition: trigger
+            id: occupied
+          - condition: time
+            after: "07:00:00"
+            before: "22:00:00"
+        sequence:
+          - action: switch.turn_on
+            target:
+              entity_id:
+                - switch.REPLACE_SWITCH_1
+                - switch.REPLACE_SWITCH_2
+      # --- Turn OFF (guarded) ---
+      - conditions:
+          - condition: trigger
+            id: empty
+          # Input 2 — no backup running (don't cut power mid-backup)
+          - condition: state
+            entity_id: sensor.user1_mac_timemachine
+            state: BackupNotRunning
+          # Input 4 — battery charged (wait until the MacBook is full)
+          - condition: numeric_state
+            entity_id: sensor.user1_mac_battery
+            above: 99
+        sequence:
+          - action: switch.turn_off
+            target:
+              entity_id:
+                - switch.REPLACE_SWITCH_1
+                - switch.REPLACE_SWITCH_2
+mode: single
