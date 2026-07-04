@@ -13,6 +13,7 @@ you leave — without cutting power during a backup or before the MacBook is cha
 | File | Purpose |
 |------|---------|
 | `deskwatt.sh` | Publishes state (cron) or the discovery config (`--config`) |
+| `.mqtt_credentials.template` | Template for the broker credentials → copy to `~/.mqtt_credentials` |
 | `.secrets.template` | Template for all dynamic values → copy to `~/.scripts/.secrets` |
 | `deskwatt.automation.yaml` | Single on/off automation (readable entity_ids) |
 | `docs/CONTROL_LOGIC.md` | The 4-input on/off decision logic (LAN, backup, presence, battery) |
@@ -42,16 +43,17 @@ chmod +x ~/.scripts/deskwatt.sh
 
 ### 2. Set the broker credentials
 
-Create `~/.mqtt_credentials` (loaded on every run) and restrict its permissions:
+Copy the template to `~/.mqtt_credentials` (loaded on every run), fill in the
+real broker / username / password, and restrict its permissions:
 
 ```bash
-cat > ~/.mqtt_credentials <<'EOF'
-broker="192.168.x.x"
-username="mqtt_user"
-password="your_password"
-EOF
+cp .mqtt_credentials.template ~/.mqtt_credentials
 chmod 600 ~/.mqtt_credentials
 ```
+
+Then edit `~/.mqtt_credentials` with your broker address and MQTT credentials.
+This file holds **only** the connection + credentials; everything else goes in
+`~/.scripts/.secrets` (next step).
 
 ### 3. Create and fill the secrets file
 
